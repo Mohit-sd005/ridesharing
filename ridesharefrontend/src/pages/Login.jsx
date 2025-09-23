@@ -48,7 +48,7 @@ export default function Login() {
             <div className="label">Password</div>
             <input className="input" type="password" value={password} onChange={e => setPassword(e.target.value)} required />
           </div>
-          <div className="kv">If user lookup endpoint isn’t added, set role and your numeric userId below.</div>
+          {/* <div className="kv">If user lookup endpoint isn’t added, set role and your numeric userId below.</div> */}
           <div className="grid cols-2">
             <select className="input" value={fallbackRole} onChange={e => setFallbackRole(e.target.value)}>
               <option value="RIDER">RIDER</option>

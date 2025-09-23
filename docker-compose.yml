@@ -1,0 +1,71 @@
+# File Location: E:\STUDY\RideSharingUsingMysqlDB\docker-compose.yml
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: rideshare-db
+    restart: always
+    environment:
+      MYSQL_DATABASE: rideshare
+      MYSQL_ROOT_PASSWORD: Mohit@005
+    ports:
+      - "3307:3306"  # Using 3307 to avoid conflict with local MySQL
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - rideshare-net
+    command: --default-authentication-plugin=mysql_native_password
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pMohit@005"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./rideShare
+      dockerfile: Dockerfile
+    container_name: rideshare-backend
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/rideshare?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: Mohit@005
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_JPA_SHOW_SQL: "true"
+      SPRING_MAIL_HOST: smtp.gmail.com
+      SPRING_MAIL_PORT: 587
+      SPRING_MAIL_USERNAME: mail2moht@gmail.com
+      SPRING_MAIL_PASSWORD: "wbdi yiby oxxa drgk"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_AUTH: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_STARTTLS_ENABLE: "true"
+      SPRING_MAIL_PROPERTIES_MAIL_SMTP_SSL_TRUST: smtp.gmail.com
+      SERVER_PORT: 9080
+      SERVER_ADDRESS: 0.0.0.0
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "9080:9080"
+    networks:
+      - rideshare-net
+
+  frontend:
+    build:
+      context: ./ridesharefrontend
+      dockerfile: Dockerfile
+    container_name: rideshare-frontend
+    restart: always
+    ports:
+      - "80:8080"  # Frontend accessible on port 80
+    depends_on:
+      - backend
+    networks:
+      - rideshare-net
+
+volumes:
+  db_data:
+
+networks:
+  rideshare-net:
+    driver: bridge
